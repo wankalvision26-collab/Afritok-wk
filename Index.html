@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AFRITOK WK</title>
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --card: #16161a;
+      --red: #ff1e38;
+      --text: #ffffff;
+      --muted: #a1a1aa;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; background: rgba(11,11,13,0.92); border-bottom: 1px solid #24242b;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; }
+    .brand span { color: var(--red); }
+    .badge { background: #241115; color: var(--red); border: 1px solid var(--red); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .stories { display: flex; gap: 10px; padding: 10px 16px; overflow-x: auto; border-bottom: 1px solid #1d1d22; }
+    .story { min-width: 64px; text-align: center; font-size: 11px; color: var(--muted); }
+    .story-ring { width: 54px; height: 54px; margin: 0 auto 4px; border-radius: 50%; padding: 2px; background: linear-gradient(45deg, var(--red), #ff7a88); }
+    .story-ring div { width: 100%; height: 100%; border-radius: 50%; background: #1e1e24; display: grid; place-items: center; font-weight: 700; color: #fff; }
+    .feed { padding: 12px 16px 84px; display: grid; gap: 16px; max-width: 520px; margin: 0 auto; }
+    .video-card {
+      position: relative; height: 460px; border-radius: 18px; overflow: hidden;
+      background: linear-gradient(180deg, #1a1a20 0%, #0d0d10 100%); border: 1px solid #26262e;
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 16px;
+    }
+    .actions { position: absolute; right: 12px; bottom: 84px; display: grid; gap: 12px; }
+    .btn-circle {
+      width: 46px; height: 46px; border-radius: 50%; border: none;
+      background: rgba(22,22,26,0.9); color: #fff; font-weight: 700; cursor: pointer;
+    }
+    .btn-red { background: var(--red); color: #fff; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer; }
+    .panel { display: none; padding: 16px 16px 84px; max-width: 520px; margin: 0 auto; }
+    .panel.active { display: block; }
+    .box { background: var(--card); border: 1px solid #26262e; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    input, select {
+      width: 100%; padding: 10px 12px; margin-top: 6px; margin-bottom: 10px;
+      border-radius: 10px; border: 1px solid #2e2e38; background: #0f0f13; color: #fff;
+    }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: #0b0b0d; border-top: 1px solid #24242b; padding: 8px 4px;
+    }
+    nav button { background: none; border: none; color: var(--muted); font-size: 11px; cursor: pointer; }
+    nav button.active { color: var(--red); font-weight: 700; }
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: rgba(0,0,0,0.75); place-items: center; padding: 16px;
+    }
+    .modal.open { display: grid; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">AFRITOK <span>WK</span></div>
+    <button class="badge" onclick="openPayModal('Premium WK — 4,99 $/mois')">Premium</button>
+  </header>
+
+  <div class="stories" id="storiesBar"></div>
+
+  <main class="feed panel active" id="tab-feed">
+    <div class="video-card">
+      <div class="actions">
+        <button class="btn-circle" onclick="likePost(this)">♥ <span class="c">1.2k</span></button>
+        <button class="btn-circle" onclick="alert('Commentaires ouverts')">💬</button>
+        <button class="btn-circle" onclick="openPayModal('Cadeau virtuel — Couronne WK (2 $)')">🎁</button>
+        <button class="btn-circle" onclick="alert('Lien AFRITOK WK copié')">↗</button>
+      </div>
+      <div>
+        <strong>@talent_goma</strong>
+        <button class="btn-red" style="padding:4px 10px;margin-left:8px;font-size:12px" onclick="this.textContent='Abonné'">S'abonner</button>
+        <p style="margin:8px 0 0;color:#e4e4e7;font-size:14px">Session acoustique & créations locales #AFRITOKWK</p>
+      </div>
+    </div>
+  </main>
+
+  <section class="panel" id="tab-search">
+    <div class="box">
+      <h3>Recherche</h3>
+      <input type="search" placeholder="Rechercher un créateur, une vidéo, un hashtag..." />
+    </div>
+  </section>
+
+  <section class="panel" id="tab-create">
+    <div class="box">
+      <h3>Publier une vidéo ou photo</h3>
+      <input type="text" placeholder="Titre ou description" />
+      <input type="file" accept="video/*,image/*" />
+      <button class="btn-red" onclick="alert('Publication mise en file (démo)')">Publier</button>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-inbox">
+    <div class="box">
+      <h3>Messagerie privée & Notifications</h3>
+      <p style="color:var(--muted)">Nouveau cadeau reçu • Nouveau message de @amina_rdc</p>
+    </div>
+  </section>
+
+  <section class="panel" id="tab-wallet">
+    <div class="box">
+      <h3>Portefeuille créateur</h3>
+      <p style="font-size:28px;font-weight:800;margin:6px 0" id="balance">125,00 $</p>
+      <p style="color:var(--muted);font-size:13px">Inclut cadeaux virtuels, abonnements et bonus.</p>
+      <button class="btn-red" onclick="openPayModal('Retrait / Recharge Portefeuille')">Recharger ou retirer</button>
+    </div>
+    <div class="box">
+      <h3>Compte & Profil</h3>
+      <input type="text" placeholder="Nom complet / Pseudo" />
+      <button class="btn-red" onclick="alert('Profil mis à jour')">Enregistrer</button>
+    </div>
+  </section>
+
+  <div class="modal" id="payModal">
+    <div class="box" style="width:100%;max-width:400px">
+      <h3 id="payTitle">Paiement AFRITOK WK</h3>
+      <label>Méthode de paiement</label>
+      <select id="payMethod">
+        <option value="momo">Mobile Money (M-Pesa / Airtel / Orange)</option>
+        <option value="card">Carte bancaire (Visa / Mastercard)</option>
+      </select>
+      <label>Numéro ou référence</label>
+      <input type="text" placeholder="+243 ... ou 4242 •••• ••••" />
+      <div style="display:flex;gap:8px">
+        <button class="btn-red" style="flex:1" onclick="confirmPay()">Confirmer</button>
+        <button class="btn-circle" style="width:auto;border-radius:10px;padding:0 14px" onclick="closePayModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <nav>
+    <button class="active" onclick="switchTab('feed', this)">Accueil</button>
+    <button onclick="switchTab('search', this)">Recherche</button>
+    <button onclick="switchTab('create', this)">Publier</button>
+    <button onclick="switchTab('inbox', this)">Boîte</button>
+    <button onclick="switchTab('wallet', this)">Portefeuille</button>
+  </nav>
+
+  <script>
+    const names = ['Toi', 'Sarah', 'Yann', 'Nadia', 'KivuArt'];
+    const bar = document.getElementById('storiesBar');
+    names.forEach(n => {
+      bar.innerHTML += `<div class="story"><div class="story-ring"><div>${n[0]}</div></div>${n}</div>`;
+    });
+    function switchTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function likePost(btn) {
+      const span = btn.querySelector('.c');
+      btn.style.color = '#ff1e38';
+      span.textContent = '1.2k+';
+    }
+    function openPayModal(title) {
+      document.getElementById('payTitle').textContent = title;
+      document.getElementById('payModal').classList.add('open');
+    }
+    function closePayModal() {
+      document.getElementById('payModal').classList.remove('open');
+    }
+    function confirmPay() {
+      const m = document.getElementById('payMethod').value;
+      alert(m === 'momo' ? 'Demande Mobile Money envoyée (démo)' : 'Paiement carte initié (démo)');
+      closePayModal();
+    }
+  </script>
+</body>
+</html>
+``
