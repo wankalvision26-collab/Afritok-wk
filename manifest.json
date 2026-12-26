@@ -1,8 +1,0 @@
-{
-  "name": "AFRITOK WK",
-  "short_name": "AFRITOK WK",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#0B0B0D",
-  "theme_color": "#FF1E38"
-}
