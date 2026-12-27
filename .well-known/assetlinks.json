@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.wankalvision26_collab.twa",
+      "sha256_cert_fingerprints": [
+        "05:75:FD:E6:96:27:2A:49:E4:D7:3A:5C:76:9D:DA:47:86:59:C4:4E:62:E2:49:F9:75:09:0A:A0:C0:61:B7:57"
+      ]
+    }
+  }
+]
