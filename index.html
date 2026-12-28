@@ -1,5 +1,5 @@
 <!DOCTYPE html>  
-<html lang="fr">  
+< lang="fr">  
 <head>  
   <meta charset="UTF-8" />  
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />  
@@ -95,7 +95,7 @@
     .meta { color: var(--muted); font-size: 13px; margin: 4px 0 0; }  
   </style>  
 </head>  
-<body>  
+<>  
   <header>  
     <div class="brand">AFRITOK <span>WK</span></div>  
     <button class="badge" type="button" onclick="openPayModal('AFRITOK WK Premium')">Premium</button>  
@@ -285,6 +285,13 @@
         navigator.serviceWorker.register('./sw.js').catch(() => {});  
       });  
     }  
-  </script>  
+  </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
+<script>  
+  window.afritokSb = window.supabase.createClient(  
+    "https://ddmpeouriqoxjrsdzmpg.supabase.co",  
+    "sb_publis..."  
+  );  
+</script>  
+<script src="./afritok-media.js"></script>  
 </body>  
 </html>  
