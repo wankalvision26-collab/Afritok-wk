@@ -1,0 +1,414 @@
+<!DOCTYPE html>  
+<html lang="fr">  
+<head>  
+  <meta charset="UTF-8" />  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />  
+  <title>AFRITOK WK</title>  
+  <link rel="manifest" href="manifest.json" />  
+  <style>  
+    :root {  
+      --bg: #0B0B0D;  
+      --card: #15151A;  
+      --muted: #A1A1AA;  
+      --red: #E11D48;  
+    }  
+    * { box-sizing: border-box; }  
+    body {  
+      margin: 0;  
+      font-family: system-ui, -apple-system, sans-serif;  
+      background: var(--bg);  
+      color: #fff;  
+    }  
+    header {  
+      position: sticky; top: 0; z-index: 20;  
+      display: flex; justify-content: space-between; align-items: center;  
+      padding: 12px 16px; background: #0B0B0D; border-bottom: 1px solid #222228;  
+    }  
+    .brand { font-weight: 800; letter-spacing: 0.5px; }  
+    .brand span { color: var(--red); }  
+    .badge {  
+      background: var(--red); color: #fff; border: none;  
+      border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 12px;  
+      cursor: pointer;  
+    }  
+    .stories {  
+      display: flex; gap: 12px; padding: 10px 16px; overflow-x: auto;  
+      border-bottom: 1px solid #1C1C22;  
+    }  
+    .story { text-align: center; font-size: 12px; color: var(--muted); min-width: 54px; }  
+    .story-ring {  
+      width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 4px;  
+      display: grid; place-items: center; font-weight: 700; color: #fff;  
+      border: 2px solid var(--red); background: #18181F;  
+    }  
+    .filters { display: flex; gap: 8px; padding: 10px 16px; }  
+    .filter-btn {  
+      background: #18181F; color: var(--muted); border: 1px solid #2A2A34;  
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer;  
+    }  
+    .filter-btn.active { background: var(--red); color: #fff; border-color: var(--red); }  
+    .feed { display: grid; gap: 14px; }  
+    .video-card {  
+      display: flex; justify-content: space-between; align-items: flex-end;  
+      min-height: 240px; padding: 16px; border-radius: 16px;  
+      background: linear-gradient(180deg, #1E1E26 0%, #111116 100%);  
+      border: 1px solid #24242C;  
+    }  
+    .actions { display: flex; flex-direction: column; gap: 10px; order: 2; }  
+    .btn-circle {  
+      width: 44px; height: 44px; border-radius: 50%; border: 1px solid #30303A;  
+      background: rgba(15,15,20,0.85); color: #fff; font-size: 12px; font-weight: 700;  
+      cursor: pointer;  
+    }  
+    .btn-red {  
+      background: var(--red); color: #fff; border: none;  
+      border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer;  
+    }  
+    .btn-ghost {  
+      background: transparent; color: var(--muted); border: 1px solid #32323C;  
+      border-radius: 10px; padding: 8px 12px; font-size: 12px; cursor: pointer;  
+    }  
+    .panel { display: none; padding: 16px 16px 90px; }  
+    .panel.active { display: block; }  
+    .box {  
+      background: var(--card); border: 1px solid #24242C;  
+      border-radius: 14px; padding: 16px; display: grid; gap: 12px;  
+    }  
+    input, select {  
+      width: 100%; padding: 11px 12px; border-radius: 10px;  
+      border: 1px solid #2E2E38; background: #0E0E12; color: #fff;  
+    }  
+    nav {  
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;  
+      display: grid; grid-template-columns: repeat(5, 1fr);  
+      background: #0B0B0D; border-top: 1px solid #222228;  
+    }  
+    nav button {  
+      background: none; border: none; color: var(--muted);  
+      padding: 12px 4px; font-size: 12px; font-weight: 600; cursor: pointer;  
+    }  
+    nav button.active { color: var(--red); }  
+    .modal {  
+      display: none; position: fixed; inset: 0; z-index: 50;  
+      background: rgba(0,0,0,0.75); place-items: center; padding: 16px;  
+    }  
+    .modal.open { display: grid; }  
+    .meta { color: var(--muted); font-size: 13px; margin: 4px 0 0; }  
+  </style>  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  
+</head>  
+<body>  
+  <header>  
+    <div class="brand">AFRITOK <span>WK</span></div>  
+    <button class="badge" type="button" onclick="openPayModal('AFRITOK WK Premium')">Premium</button>  
+  </header>  
+  
+  <div class="stories" id="storiesBar">  
+    <div class="story"><div class="story-ring">T</div>Toi</div>  
+    <div class="story"><div class="story-ring">S</div>Sarah</div>  
+    <div class="story"><div class="story-ring">Y</div>Yann</div>  
+    <div class="story"><div class="story-ring">N</div>Nadia</div>  
+    <div class="story"><div class="story-ring">K</div>KivuArt</div>  
+  </div>  
+  
+  <div class="filters" id="feedFilters">  
+    <button class="filter-btn active" type="button" data-filter="all" onclick="filterFeed('all')">Tout</button>  
+    <button class="filter-btn" type="button" data-filter="me" onclick="filterFeed('me')">Mes posts</button>  
+    <button class="filter-btn" type="button" data-filter="other" onclick="filterFeed('other')">Autres</button>  
+  </div>  
+  
+  <main class="feed panel active" id="tab-home">  
+    <article class="video-card" data-owner="other">  
+      <div class="actions">  
+        <button class="btn-circle" type="button" onclick="likePost(this)">♥ <span class="c">1.2k</span></button>  
+        <button class="btn-circle" type="button" onclick="alert('Commentaires (démo)')">💬</button>  
+        <button class="btn-circle" type="button" onclick="openPayModal('Cadeau virtuel')">🎁</button>  
+        <button class="btn-circle" type="button" onclick="alert('Lien copié (démo)')">↗</button>  
+      </div>  
+      <div>  
+        <strong>@talent_goma</strong>  
+        <button class="btn-red" type="button" style="padding:5px 10px;margin-left:8px;" onclick="toggleFollow(this)">S'abonner</button>  
+        <p class="meta">Goma, RDC · Session acoustique &amp; créations locales</p>  
+      </div>  
+    </article>  
+  </main>  
+  
+  <section class="panel" id="tab-search">  
+    <div class="box">  
+      <h3>Recherche</h3>  
+      <input type="search" placeholder="Rechercher un créateur, une ville..." />  
+    </div>  
+  </section>  
+  
+  <section class="panel" id="tab-create">  
+    <div class="box">  
+      <h3>Publier une vidéo ou photo</h3>  
+      <input id="pubTitle" type="text" placeholder="Titre ou description" />  
+      <input id="pubLocation" type="text" placeholder="Localisation (ex. Goma, RDC)" />  
+      <input id="pubFile" type="file" accept="video/*,image/*" />  
+      <button class="btn-red" type="button" onclick="publishLocal()">Publier</button>  
+      <p id="pubStatus" class="meta">Limite : 50 Mo. Connecte-toi dans Portefeuille pour publier sur Supabase.</p>  
+    </div>  
+  </section>  
+  
+  <section class="panel" id="tab-inbox">  
+    <div class="box">  
+      <h3>Messagerie privée &amp; Notifications</h3>  
+      <p class="meta">Nouveaux messages et alertes créateurs apparaîtront ici.</p>  
+    </div>  
+  </section>  
+  
+  <section class="panel" id="tab-wallet">  
+    <div class="box">  
+      <h3>Portefeuille créateur</h3>  
+      <p style="font-size:28px;font-weight:800;margin:0;">0 USD</p>  
+      <p class="meta">Solde de démonstration (Mobile Money / cartes via webhook serveur).</p>  
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">  
+        <button class="btn-red" type="button" onclick="openPayModal('Recharger le portefeuille')">Recharger</button>  
+        <button class="btn-ghost" type="button" onclick="openWithdrawModal()">Retirer</button>  
+      </div>  
+    </div>  
+  
+    <div id="afritok-auth-box" style="margin:12px 0;padding:14px;border:1px solid #333;border-radius:12px;background:#141414;color:#fff;">  
+      <h3 style="margin:0 0 8px 0;font-size:16px;">Compte créateur (Supabase Auth)</h3>  
+      <p id="afritok-auth-status" style="margin:0 0 10px 0;font-size:13px;color:#ccc;">Vérification de session...</p>  
+      <div id="afritok-auth-form">  
+        <input id="afritok-email" type="email" placeholder="Email" autocomplete="email"  
+          style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #444;background:#0b0b0b;color:#fff;" />  
+        <input id="afritok-password" type="password" placeholder="Mot de passe" autocomplete="current-password"  
+          style="width:100%;padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid #444;background:#0b0b0b;color:#fff;" />  
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">  
+          <button id="afritok-login-btn" class="btn-red" type="button">Connexion</button>  
+          <button id="afritok-signup-btn" class="btn-ghost" type="button">Inscription</button>  
+        </div>  
+      </div>  
+      <button id="afritok-logout-btn" class="btn-ghost" type="button" style="display:none;margin-top:8px;">Déconnexion</button>  
+    </div>  
+  </section>  
+  
+  <div class="modal" id="payModal">  
+    <div class="box" style="width:100%;max-width:380px;">  
+      <h3 id="payTitle" style="margin:0;">Paiement</h3>  
+      <input id="payAmount" type="number" min="1" value="5" placeholder="Montant (USD)" />  
+      <div style="display:flex;gap:8px;justify-content:flex-end;">  
+        <button class="btn-ghost" type="button" onclick="closePayModal()">Fermer</button>  
+        <button class="btn-red" type="button" onclick="alert('Simulation de paiement enregistrée'); closePayModal();">Valider</button>  
+      </div>  
+    </div>  
+  </div>  
+  
+  <nav>  
+    <button class="active" type="button" data-tab="home" onclick="switchTab('home', this)">Accueil</button>  
+    <button type="button" data-tab="search" onclick="switchTab('search', this)">Recherche</button>  
+    <button type="button" data-tab="create" onclick="switchTab('create', this)">Publier</button>  
+    <button type="button" data-tab="inbox" onclick="switchTab('inbox', this)">Boîte</button>  
+    <button type="button" data-tab="wallet" onclick="switchTab('wallet', this)">Portefeuille</button>  
+  </nav>  
+  
+  <script>  
+    window.onerror = (msg, src, line) => alert('ERR L' + line + ': ' + msg);  
+  
+    const STORAGE_KEY = 'afritok_wk_posts_v1';  
+    const SUPABASE_URL = 'https://ddmpeouriqoxjrsdzmpg.supabase.co';  
+    const SUPABASE_ANON_KEY = 'sb_publishable_1KEtrxWQd3ZEtghv7AV2KA_VBQ454Sj';  
+    const afritokSb = (window.supabase && SUPABASE_ANON_KEY !== 'REMPLACE_PAR_TA_CLE_ANON_SUPABASE')  
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)  
+      : null;  
+  
+    let currentFilter = 'all';  
+  
+    function switchTab(id, btn) {  
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));  
+      const target = document.getElementById('tab-' + id);  
+      if (target) target.classList.add('active');  
+      const filters = document.getElementById('feedFilters');  
+      if (filters) filters.style.display = id === 'home' ? 'flex' : 'none';  
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));  
+      if (btn) btn.classList.add('active');  
+    }  
+  
+    function filterFeed(mode) {  
+      currentFilter = mode;  
+      document.querySelectorAll('.filter-btn').forEach(b => {  
+        b.classList.toggle('active', b.dataset.filter === mode);  
+      });  
+      document.querySelectorAll('#tab-home .video-card').forEach(card => {  
+        const owner = card.dataset.owner || 'other';  
+        card.style.display = (mode === 'all' || mode === owner) ? 'flex' : 'none';  
+      });  
+    }  
+  
+    function likePost(btn) {  
+      const span = btn.querySelector('.c');  
+      if (!span) return;  
+      const txt = span.textContent.trim();  
+      if (txt.endsWith('k')) return;  
+      span.textContent = String((parseInt(txt, 10) || 0) + 1);  
+      btn.style.color = '#E11D48';  
+    }  
+  
+    function toggleFollow(btn) {  
+      const following = btn.textContent.trim() === 'Abonné';  
+      btn.textContent = following ? "S'abonner" : 'Abonné';  
+    }  
+  
+    function openPayModal(title) {  
+      document.getElementById('payTitle').textContent = title;  
+      document.getElementById('payModal').classList.add('open');  
+    }  
+  
+    function closePayModal() {  
+      document.getElementById('payModal').classList.remove('open');  
+    }  
+  
+    function openWithdrawModal() {  
+      openPayModal('Retirer mes gains');  
+    }  
+  
+    function renderPostCard({ title, location, mediaUrl, isVideo, owner = 'me' }) {  
+      const feed = document.getElementById('tab-home');  
+      const article = document.createElement('article');  
+      article.className = 'video-card';  
+      article.dataset.owner = owner;  
+      const mediaHtml = mediaUrl  
+        ? (isVideo  
+            ? `<video src="${mediaUrl}" controls playsinline style="width:100%;max-height:220px;border-radius:12px;margin-bottom:10px;"></video>`  
+            : `<img src="${mediaUrl}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px;" />`)  
+        : '';  
+      article.innerHTML = `  
+        <div class="actions">  
+          <button class="btn-circle" type="button" onclick="likePost(this)">♥ <span class="c">0</span></button>  
+          <button class="btn-circle" type="button" onclick="alert('Commentaires (démo)')">💬</button>  
+          <button class="btn-circle" type="button" onclick="openPayModal('Cadeau virtuel')">🎁</button>  
+          <button class="btn-circle" type="button" onclick="alert('Lien copié (démo)')">↗</button>  
+        </div>  
+        <div style="flex:1;padding-right:12px;">  
+          ${mediaHtml}  
+          <strong>${title || 'Nouvelle publication'}</strong>  
+          <p class="meta">${location || 'Goma, RDC'}</p>  
+        </div>  
+      `;  
+      feed.prepend(article);  
+      filterFeed(currentFilter);  
+    }  
+  
+    async function publishLocal() {  
+      const title = document.getElementById('pubTitle').value.trim();  
+      const location = document.getElementById('pubLocation').value.trim() || 'Goma, RDC';  
+      const fileInput = document.getElementById('pubFile');  
+      const statusEl = document.getElementById('pubStatus');  
+      const file = fileInput.files && fileInput.files[0];  
+  
+      if (!file) {  
+        alert('Choisis une vidéo ou une photo.');  
+        return;  
+      }  
+      if (file.size > 50 * 1024 * 1024) {  
+        alert('Fichier trop lourd (limite 50 Mo).');  
+        return;  
+      }  
+  
+      const isVideo = file.type.startsWith('video/');  
+  
+      if (!afritokSb) {  
+        const localUrl = URL.createObjectURL(file);  
+        renderPostCard({ title, location, mediaUrl: localUrl, isVideo, owner: 'me' });  
+        switchTab('home', document.querySelector('nav button[data-tab="home"]'));  
+        statusEl.textContent = 'Publié en local (configure ta clé anon Supabase pour le cloud).';  
+        return;  
+      }  
+  
+      const { data: { user } } = await afritokSb.auth.getUser();  
+      if (!user) {  
+        alert('Connecte-toi dans Portefeuille avant de publier.');  
+        switchTab('wallet', document.querySelector('nav button[data-tab="wallet"]'));  
+        return;  
+      }  
+  
+      statusEl.textContent = 'Envoi vers Supabase Storage...';  
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');  
+      const path = `${user.id}/${Date.now()}_${safeName}`;  
+  
+      const { error: uploadErr } = await afritokSb.storage  
+        .from('afritok-videos')  
+        .upload(path, file, { upsert: false });  
+  
+      if (uploadErr) {  
+        statusEl.textContent = 'Erreur upload : ' + uploadErr.message;  
+        return;  
+      }  
+  
+      const { data: pubData } = afritokSb.storage.from('afritok-videos').getPublicUrl(path);  
+      const mediaUrl = pubData.publicUrl;  
+  
+      const { error: dbErr } = await afritokSb.from('posts').insert({  
+        user_id: user.id,  
+        title: title || safeName,  
+        location,  
+        media_url: mediaUrl,  
+        media_type: isVideo ? 'video' : 'image'  
+      });  
+  
+      if (dbErr) {  
+        statusEl.textContent = 'Erreur table posts : ' + dbErr.message;  
+        return;  
+      }  
+  
+      renderPostCard({ title: title || safeName, location, mediaUrl, isVideo, owner: 'me' });  
+      fileInput.value = '';  
+      document.getElementById('pubTitle').value = '';  
+      statusEl.textContent = 'Publication envoyée avec succès.';  
+      switchTab('home', document.querySelector('nav button[data-tab="home"]'));  
+    }  
+  
+    async function refreshAuthUI() {  
+      const statusEl = document.getElementById('afritok-auth-status');  
+      const formEl = document.getElementById('afritok-auth-form');  
+      const logoutBtn = document.getElementById('afritok-logout-btn');  
+  
+      if (!afritokSb) {  
+        statusEl.textContent = 'Mode local : renseigne SUPABASE_ANON_KEY dans index.html.';  
+        return;  
+      }  
+  
+      const { data: { session } } = await afritokSb.auth.getSession();  
+      if (session && session.user) {  
+        statusEl.textContent = 'Connecté : ' + session.user.email;  
+        formEl.style.display = 'none';  
+        logoutBtn.style.display = 'inline-block';  
+      } else {  
+        statusEl.textContent = 'Déconnecté.';  
+        formEl.style.display = 'block';  
+        logoutBtn.style.display = 'none';  
+      }  
+    }  
+  
+    document.getElementById('afritok-login-btn').addEventListener('click', async () => {  
+      if (!afritokSb) return alert('Clé Supabase non configurée.');  
+      const email = document.getElementById('afritok-email').value.trim();  
+      const password = document.getElementById('afritok-password').value;  
+      const { error } = await afritokSb.auth.signInWithPassword({ email, password });  
+      if (error) return alert('Connexion : ' + error.message);  
+      refreshAuthUI();  
+    });  
+  
+    document.getElementById('afritok-signup-btn').addEventListener('click', async () => {  
+      if (!afritokSb) return alert('Clé Supabase non configurée.');  
+      const email = document.getElementById('afritok-email').value.trim();  
+      const password = document.getElementById('afritok-password').value;  
+      const { error } = await afritokSb.auth.signUp({ email, password });  
+      if (error) return alert('Inscription : ' + error.message);  
+      alert('Compte créé. Vérifie ta boîte mail si la confirmation est activée.');  
+      refreshAuthUI();  
+    });  
+  
+    document.getElementById('afritok-logout-btn').addEventListener('click', async () => {  
+      if (!afritokSb) return;  
+      await afritokSb.auth.signOut();  
+      refreshAuthUI();  
+    });  
+  
+    refreshAuthUI();  
+  </script>  
+</body>  
+</html>  
